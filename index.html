@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feelings Store - Udhampur | Household & Gift Items</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for slideshow, mobile menu, products, and animations */
+      .slideshow-container {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        border-radius: 12px;
+      }
+      
+      @media (min-width: 640px) {
+        .slideshow-container {
+          height: 300px;
+        }
+      }
+      
+      @media (min-width: 1024px) {
+        .slideshow-container {
+          height: 400px;
+        }
+      }
+      
+      .slide {
+        display: none;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.5s ease-in-out;
+      }
+      .slide.active {
+        display: block;
+        opacity: 1;
+      }
+      .slide.inactive {
+        opacity: 0;
+      }
+      .dot {
+        cursor: pointer;
+        height: 8px;
+        width: 8px;
+        margin: 0 3px;
+        background-color: #d1d5db;
+        border-radius: 50%;
+        display: inline-block;
+        transition: background-color 0.3s ease;
+      }
+      
+      @media (min-width: 640px) {
+        .dot {
+          height: 10px;
+          width: 10px;
+          margin: 0 5px;
+        }
+      }
+      
+      .dot.active {
+        background-color: #f43f5e;
+      }
+      .arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+        color: white;
+        cursor: pointer;
+        padding: 6px;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 50%;
+        user-select: none;
+        transition: background 0.3s ease;
+      }
+      
+      @media (min-width: 640px) {
+        .arrow {
+          font-size: 1.5rem;
+          padding: 8px;
+        }
+      }
+      
+      .prev {
+        left: 8px;
+      }
+      .next {
+        right: 8px;
+      }
+      
+      @media (min-width: 640px) {
+        .prev {
+          left: 10px;
+        }
+        .next {
+          right: 10px;
+        }
+      }
+      
+      /* Mobile Menu Styles */
+      .mobile-menu {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 80%;
+        max-width: 320px;
+        height: 100vh;
+        background: linear-gradient(to bottom, #14b8a6, #4f46e5);
+        transition: right 0.3s ease-in-out;
+        z-index: 1000;
+        overflow-y: auto;
+      }
+      .mobile-menu.open {
+        right: 0;
+      }
+      .mobile-menu a {
+        display: block;
+        padding: 1rem 1.5rem;
+        color: white;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .mobile-menu a:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+      }
+      
+      /* Hamburger Menu */
+      .hamburger {
+        display: block;
+        cursor: pointer;
+        z-index: 1001;
+      }
+      .hamburger span {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: white;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+      .hamburger.open span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+      }
+      .hamburger.open span:nth-child(2) {
+        opacity: 0;
+      }
+      .hamburger.open span:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
+      }
+      
+      /* Menu Overlay */
+      .menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+      .menu-overlay.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      
+      /* Animations */
+      .animate-fade-in {
+        animation: fadeIn 1s ease-in;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .animate-slide-up {
+        animation: slideUp 0.8s ease-out;
+      }
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .hover-scale:hover {
+        transform: scale(1.05);
+        transition: transform 0.3s ease;
+      }
+      
+      /* Product Card Styles */
+      .product-card {
+        position: relative;
+        transition: all 0.3s ease;
+        overflow: hidden;
+      }
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .product-card img {
+        transition: transform 0.3s ease;
+      }
+      .product-card:hover img {
+        transform: scale(1.1);
+      }
+      .product-card .badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #f43f5e;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: bold;
+      }
+      
+      /* Pulse animation for call button */
+      .pulse-animation {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+      
+      /* Floating WhatsApp Button */
+      .whatsapp-float {
+        position: fixed;
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 20px;
+        background-color: #10b981;
+        border-radius: 50px;
+        text-align: center;
+        font-size: 24px;
+        z-index: 100;
+        animation: bounce 2s infinite;
+      }
+      
+      @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-5px);
+        }
+        60% {
+          transform: translateY(-3px);
+        }
+      }
+      
+      /* Hide desktop menu on mobile */
+      @media (max-width: 639px) {
+        .desktop-menu {
+          display: none;
+        }
+      }
+      
+      /* Hide mobile elements on desktop */
+      @media (min-width: 640px) {
+        .hamburger, .mobile-menu, .menu-overlay {
+          display: none;
+        }
+      }
+      
+      /* Smooth scrolling */
+      html {
+        scroll-behavior: smooth;
+      }
+      
+      /* Service card hover effects */
+      .service-card:hover {
+        background: linear-gradient(135deg, #5eead4, #f43f5e);
+        color: white;
+      }
+      
+      /* Testimonial styles */
+      .testimonial {
+        background: linear-gradient(135deg, #4f46e5, #10b981);
+        color: white;
+      }
+      
+      /* Modal styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal.open {
+        display: flex;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 12px;
+        max-width: 600px;
+        width: 90%;
+        padding: 1.5rem;
+        position: relative;
+        animation: slideUp 0.3s ease-out;
+      }
+      .modal-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #4b5563;
+      }
+      
+      /* Loading spinner for images */
+      .image-loading::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 24px;
+        height: 24px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #14b8a6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        transform: translate(-50%, -50%);
+      }
+      @keyframes spin {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800 font-sans">
+    <!-- Menu Overlay -->
+    <div class="menu-overlay"></div>
+    
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-teal-500 to-indigo-600 text-white py-3 sm:py-4 shadow-lg sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex justify-between items-center">
+        <div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">Feelings Store</h1>
+          <p class="text-xs sm:text-sm opacity-90">Udhampur, J&K</p>
+        </div>
+        
+        <!-- Desktop Menu -->
+        <nav class="desktop-menu hidden sm:flex space-x-6">
+          <a href="#home" class="hover:text-teal-200 transition-colors">Home</a>
+          <a href="#about" class="hover:text-teal-200 transition-colors">About</a>
+          <a href="#products" class="hover:text-teal-200 transition-colors">Products</a>
+          <a href="#services" class="hover:text-teal-200 transition-colors">Services</a>
+          <a href="#contact" class="hover:text-teal-200 transition-colors">Contact</a>
+        </nav>
+        
+        <!-- Mobile Menu Button -->
+        <div class="hamburger sm:hidden">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      
+      <!-- Mobile Menu -->
+      <nav class="mobile-menu">
+        <div class="p-4 border-b border-white/20">
+          <h2 class="text-xl font-bold">Menu</h2>
+        </div>
+        <a href="#home">🏠 Home</a>
+        <a href="#about">ℹ️ About Us</a>
+        <a href="#products">🛍️ Products</a>
+        <a href="#services">⚡ Services</a>
+        <a href="#gallery">📸 Gallery</a>
+        <a href="#testimonials">⭐ Reviews</a>
+        <a href="#contact">📞 Contact</a>
+        <div class="p-4 mt-4 border-t border-white/20">
+          <a href="tel:+917006811036" class="block bg-white text-teal-600 px-4 py-2 rounded-full text-center font-semibold mb-2">
+            📞 Call Now
+          </a>
+          <a href="https://wa.me/917006811036" class="block bg-emerald-500 text-white px-4 py-2 rounded-full text-center font-semibold">
+            💬 WhatsApp
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero Section with Slideshow -->
+    <section id="home" class="bg-gradient-to-b from-teal-50 to-white py-6 sm:py-10 lg:py-12">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 animate-fade-in">
+          Your Local Store for Trending Items
+        </h2>
+        <p class="text-gray-600 text-sm sm:text-lg mb-4 sm:mb-6 animate-fade-in">
+          Household Essentials • Gifts • Electronics • Home Delivery in Udhampur
+        </p>
+        
+        <!-- Slideshow -->
+        <div class="slideshow-container mx-auto rounded-lg shadow-lg mb-4 sm:mb-6">
+          <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80" alt="Kitchen Appliances" class="slide active image-loading" loading="lazy">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Gift Items" class="slide inactive image-loading" loading="lazy">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Home Decor" class="slide inactive image-loading" loading="lazy">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" alt="Electronics" class="slide inactive image-loading" loading="lazy">
+          <img src="https://images.unsplash.com/photo-1576698371576-08e7e6b39691?auto=format&fit=crop&w=800&q=80" alt="Toys & Games" class="slide inactive image-loading" loading="lazy">
+          
+          <!-- Navigation Arrows -->
+          <div class="prev arrow" role="button" aria-label="Previous slide">&#10094;</div>
+          <div class="next arrow" role="button" aria-label="Next slide">&#10095;</div>
+          
+          <!-- Dots -->
+          <div class="text-center mt-3">
+            <span class="dot active" role="button" aria-label="Slide 1"></span>
+            <span class="dot" role="button" aria-label="Slide 2"></span>
+            <span class="dot" role="button" aria-label="Slide 3"></span>
+            <span class="dot" role="button" aria-label="Slide 4"></span>
+            <span class="dot" role="button" aria-label="Slide 5"></span>
+          </div>
+        </div>
+        
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center animate-fade-in">
+          <a href="tel:+917006811036" class="inline-block bg-teal-600 text-white px-6 py-3 rounded-full text-sm sm:text-lg font-semibold hover:bg-teal-700 transition-colors pulse-animation w-full sm:w-auto" aria-label="Call us">
+            📞 Call: 7006811036
+          </a>
+          <a href="https://wa.me/917006811036" class="inline-block bg-emerald-500 text-white px-6 py-3 rounded-full text-sm sm:text-lg font-semibold hover:bg-emerald-600 transition-colors w-full sm:w-auto" aria-label="WhatsApp us">
+            💬 WhatsApp Us
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-10 sm:py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="text-center mb-8 sm:mb-12">
+          <h3 class="text-2xl sm:text-3xl font-bold mb-4 animate-slide-up">About Feelings Store</h3>
+          <p class="text-gray-600 text-sm sm:text-lg max-w-3xl mx-auto animate-slide-up">
+            Located in the heart of Udhampur, Feelings Store has been serving the community with quality household items, 
+            unique gifts, and trending products. We pride ourselves on excellent customer service and competitive prices.
+          </p>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="text-center p-4 sm:p-6 bg-gray-50 rounded-xl animate-slide-up">
+            <div class="text-3xl sm:text-4xl mb-3">🏪</div>
+            <h4 class="font-semibold mb-2 text-sm sm:text-base">Local Store</h4>
+            <p class="text-gray-600 text-xs sm:text-sm">Proudly serving Udhampur community</p>
+          </div>
+          <div class="text-center p-4 sm:p-6 bg-gray-50 rounded-xl animate-slide-up">
+            <div class="text-3xl sm:text-4xl mb-3">🚚</div>
+            <h4 class="font-semibold mb-2 text-sm sm:text-base">Free Delivery</h4>
+            <p class="text-gray-600 text-xs sm:text-sm">Free home delivery in Udhampur</p>
+          </div>
+          <div class="text-center p-4 sm:p-6 bg-gray-50 rounded-xl animate-slide-up sm:col-span-2 lg:col-span-1">
+            <div class="text-3xl sm:text-4xl mb-3">⭐</div>
+            <h4 class="font-semibold mb-2 text-sm sm:text-base">Quality Products</h4>
+            <p class="text-gray-600 text-xs sm:text-sm">Trending & quality household items</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section id="products" class="py-10 sm:py-16 bg-gradient-to-b from-gray-50 to-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h3 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center animate-slide-up">Featured Products</h3>
+        
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2 sm:gap-4 justify-center mb-6 sm:mb-8">
+          <button class="category-filter active px-4 py-2 bg-teal-600 text-white rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-category="all">All</button>
+          <button class="category-filter px-4 py-2 bg-gray-200 text-gray-800 rounded-full text-sm font-semibold hover:bg-teal-600 hover:text-white transition-colors" data-category="home">Home Essentials</button>
+          <button class="category-filter px-4 py-2 bg-gray-200 text-gray-800 rounded-full text-sm font-semibold hover:bg-teal-600 hover:text-white transition-colors" data-category="gifts">Gifts & Toys</button>
+          <button class="category-filter px-4 py-2 bg-gray-200 text-gray-800 rounded-full text-sm font-semibold hover:bg-teal-600 hover:text-white transition-colors" data-category="kitchen">Kitchen Items</button>
+          <button class="category-filter px-4 py-2 bg-gray-200 text-gray-800 rounded-full text-sm font-semibold hover:bg-teal-600 hover:text-white transition-colors" data-category="decor">Decor Items</button>
+        </div>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="home">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" alt="Bedside Lamp" class="w-full h-full object-cover image-loading" loading="lazy">
+              <span class="badge">Featured</span>
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Bedside Lamp</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Warm LED, Modern Design</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹799 <span class="line-through text-gray-400">₹999</span></p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="bedside-lamp">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="gifts">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1576698371576-08e7e6b39691?auto=format&fit=crop&w=400&q=80" alt="Plush Teddy Bear" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Plush Teddy Bear</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Soft & Cuddly, 50cm</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹499</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="teddy-bear">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="kitchen">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80" alt="Non-Stick Pan" class="w-full h-full object-cover image-loading" loading="lazy">
+              <span class="badge">20% Off</span>
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Non-Stick Pan</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">28cm, Durable Coating</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹1,199 <span class="line-through text-gray-400">₹1,499</span></p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="non-stick-pan">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="decor">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" alt="Wall Art Frame" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Wall Art Frame</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Abstract, 60x40cm</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹999</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="wall-art">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="home">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Smart Speaker" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Smart Speaker</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Voice-Controlled, WiFi</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹2,499</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="smart-speaker">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="gifts">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1576698371576-08e7e6b39691?auto=format&fit=crop&w=400&q=80" alt="Board Game Set" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Board Game Set</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Family Fun, Ages 8+</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹699</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="board-game">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="kitchen">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80" alt="Blender" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Blender</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">500W, Multi-Speed</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹1,999</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="blender">Quick View</button>
+          </div>
+          
+          <div class="product-card bg-white shadow-lg rounded-xl p-3 sm:p-4 text-center" data-category="decor">
+            <div class="relative h-32 sm:h-40 mb-3 overflow-hidden rounded-lg">
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" alt="Ceramic Vase" class="w-full h-full object-cover image-loading" loading="lazy">
+            </div>
+            <h4 class="text-sm sm:text-lg font-semibold text-gray-800 mb-1">Ceramic Vase</h4>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">Elegant, 30cm Height</p>
+            <p class="text-sm sm:text-base font-bold text-teal-600">₹599</p>
+            <button class="quick-view mt-2 bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-teal-700 transition-colors" data-product="ceramic-vase">Quick View</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-10 sm:py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h3 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center animate-slide-up">Our Services</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="service-card p-4 sm:p-6 rounded-xl border-2 border-gray-200 transition-all duration-300 hover:border-teal-300">
+            <div class="text-3xl sm:text-4xl mb-3">🚚</div>
+            <h4 class="font-bold text-lg mb-2">Free Home Delivery</h4>
+            <p class="text-sm sm:text-base text-gray-600">Free delivery within Udhampur city limits</p>
+          </div>
+          
+          <div class="service-card p-4 sm:p-6 rounded-xl border-2 border-gray-200 transition-all duration-300 hover:border-teal-300">
+            <div class="text-3xl sm:text-4xl mb-3">📞</div>
+            <h4 class="font-bold text-lg mb-2">Phone Orders</h4>
+            <p class="text-sm sm:text-base text-gray-600">Call us anytime to place your order</p>
+          </div>
+          
+          <div class="service-card p-4 sm:p-6 rounded-xl border-2 border-gray-200 transition-all duration-300 hover:border-teal-300 sm:col-span-2 lg:col-span-1">
+            <div class="text-3xl sm:text-4xl mb-3">💬</div>
+            <h4 class="font-bold text-lg mb-2">WhatsApp Support</h4>
+            <p class="text-sm sm:text-base text-gray-600">Quick responses via WhatsApp chat</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-10 sm:py-16 bg-gray-100">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 text-center">
+        <h3 class="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 animate-slide-up">Follow Us on Instagram</h3>
+        <p class="text-gray-600 text-sm sm:text-lg mb-6">@feelings_udhampur for latest arrivals & offers</p>
+        
+        <!-- Mock Instagram Feed -->
+        <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 mb-6">
+          <div class="hover-scale aspect-square">
+            <div class="w-full h-full bg-gradient-to-br from-teal-400 to-indigo-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">🏠</span>
+            </div>
+          </div>
+          <div class="hover-scale aspect-square">
+            <div class="w-full h-full bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">🎁</span>
+            </div>
+          </div>
+          <div class="hover-scale aspect-square">
+            <div class="w-full h-full bg-gradient-to-br from-indigo-400 to-coral-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">🍳</span>
+            </div>
+          </div>
+          <div class="hover-scale aspect-square sm:block">
+            <div class="w-full h-full bg-gradient-to-br from-yellow-400 to-red-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">⚡</span>
+            </div>
+          </div>
+          <div class="hover-scale aspect-square hidden lg:block">
+            <div class="w-full h-full bg-gradient-to-br from-coral-400 to-teal-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">🧸</span>
+            </div>
+          </div>
+          <div class="hover-scale aspect-square hidden lg:block">
+            <div class="w-full h-full bg-gradient-to-br from-indigo-400 to-emerald-500 rounded-lg flex items-center justify-center">
+              <span class="text-white text-lg sm:text-xl">🎨</span>
+            </div>
+          </div>
+        </div>
+        
+        <a href="https://instagram.com/feelings_udhampur" target="_blank" class="inline-block bg-gradient-to-r from-teal-500 to-indigo-600 text-white px-6 py-3 rounded-full font-semibold hover:from-teal-600 hover:to-indigo-700 transition-all" aria-label="Visit Instagram">
+          📸 Visit our Instagram
+        </a>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-10 sm:py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h3 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center animate-slide-up">Customer Reviews</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div class="testimonial p-4 sm:p-6 rounded-xl">
+            <div class="flex mb-3">
+              <span class="text-yellow-300">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-sm sm:text-base mb-4">"Great quality products and excellent service. Free delivery is amazing!"</p>
+            <p class="font-semibold">- Priya Sharma</p>
+          </div>
+          
+          <div class="testimonial p-4 sm:p-6 rounded-xl">
+            <div class="flex mb-3">
+              <span class="text-yellow-300">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-sm sm:text-base mb-4">"Best store in Udhampur for household items. Very reasonable prices."</p>
+            <p class="font-semibold">- Rajesh Kumar</p>
+          </div>
+          
+          <div class="testimonial p-4 sm:p-6 rounded-xl sm:col-span-2 lg:col-span-1">
+            <div class="flex mb-3">
+              <span class="text-yellow-300">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-sm sm:text-base mb-4">"Quick WhatsApp responses and fast delivery. Highly recommended!"</p>
+            <p class="font-semibold">- Meera Devi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-10 sm:py-16 bg-gradient-to-b from-gray-50 to-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h3 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center animate-slide-up">Get in Touch</h3>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+          <!-- Contact Info -->
+          <div class="space-y-4 sm:space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+              <div class="flex items-center mb-3">
+                <div class="bg-teal-100 p-3 rounded-full mr-4">
+                  <span class="text-xl text-teal-600">📍</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-sm sm:text-base">Visit Our Store</h4>
+                  <p class="text-gray-600 text-xs sm:text-sm">Near Masjid Road, Udhampur, J&K</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+              <div class="flex items-center mb-3">
+                <div class="bg-emerald-100 p-3 rounded-full mr-4">
+                  <span class="text-xl text-emerald-600">📞</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-sm sm:text-base">Call Us</h4>
+                  <div class="space-y-1">
+                    <a href="tel:+917006811036" class="block text-emerald-600 font-semibold text-xs sm:text-sm hover:underline" aria-label="Call 7006811036">
+                      7006811036
+                    </a>
+                    <a href="tel:+917889684561" class="block text-emerald-600 font-semibold text-xs sm:text-sm hover:underline" aria-label="Call 7889684561">
+                      7889684561
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+              <div class="flex items-center mb-3">
+                <div class="bg-indigo-100 p-3 rounded-full mr-4">
+                  <span class="text-xl text-indigo-600">💬</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-sm sm:text-base">WhatsApp</h4>
+                  <a href="https://wa.me/917006811036" class="text-indigo-600 font-semibold text-xs sm:text-sm hover:underline" aria-label="WhatsApp chat">
+                    Chat with us instantly
+                  </a>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+              <div class="flex items-center mb-3">
+                <div class="bg-coral-100 p-3 rounded-full mr-4">
+                  <span class="text-xl text-coral-600">📸</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-sm sm:text-base">Follow Us</h4>
+                  <a href="https://instagram.com/feelings_udhampur" target="_blank" class="text-coral-600 font-semibold text-xs sm:text-sm hover:underline" aria-label="Follow on Instagram">
+                    @feelings_udhampur
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quick Order Form -->
+          <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+            <h4 class="text-lg sm:text-xl font-bold mb-4 text-center">Quick Order Request</h4>
+            <form class="space-y-4" onsubmit="handleQuickOrder(event)">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2" for="name">Your Name</label>
+                <input id="name" type="text" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm" aria-required="true">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2" for="phone">Phone Number</label>
+                <input id="phone" type="tel" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm" aria-required="true">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2" for="requirements">What are you looking for?</label>
+                <textarea id="requirements" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm" placeholder="Describe the items you need..." aria-required="true"></textarea>
+              </div>
+              
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2" for="address">Delivery Address</label>
+                <textarea id="address" rows="2" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm" placeholder="Your address in Udhampur..."></textarea>
+              </div>
+              
+              <button type="submit" class="w-full bg-gradient-to-r from-teal-600 to-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-700 hover:to-indigo-700 transition-all">
+                Send Order Request 🚀
+              </button>
+            </form>
+            
+            <div class="mt-4 p-3 bg-emerald-50 rounded-lg">
+              <p class="text-xs sm:text-sm text-emerald-700 text-center">
+                💡 <strong>Pro Tip:</strong> For faster response, call us directly or WhatsApp your requirements!
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Store Hours -->
+        <div class="mt-8 sm:mt-12 bg-white p-4 sm:p-6 rounded-xl shadow-lg text-center">
+          <h4 class="text-lg sm:text-xl font-bold mb-4">Store Hours</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <p class="font-semibold text-sm sm:text-base">Monday - Saturday</p>
+              <p class="text-gray-600 text-xs sm:text-sm">9:00 AM - 8:00 PM</p>
+            </div>
+            <div>
+              <p class="font-semibold text-sm sm:text-base">Sunday</p>
+              <p class="text-gray-600 text-xs sm:text-sm">10:00 AM - 6:00 PM</p>
+            </div>
+            <div>
+              <p class="font-semibold text-sm sm:text-base">Emergency Orders</p>
+              <p class="text-gray-600 text-xs sm:text-sm">Call anytime!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-gray-800 to-gray-900 text-white py-6 sm:py-8">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <!-- Main Footer Content -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-6">
+          <!-- Store Info -->
+          <div class="sm:col-span-2 lg:col-span-1">
+            <h4 class="text-lg sm:text-xl font-bold mb-3">Feelings Store</h4>
+            <p class="text-gray-300 text-sm mb-3">Your trusted local store for quality household items, gifts, and trending products in Udhampur.</p>
+            <div class="flex space-x-3">
+              <a href="https://instagram.com/feelings_udhampur" target="_blank" class="hover:text-coral-400 transition-colors" aria-label="Follow on Instagram">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.326 3.608 1.301.975.975 1.24 2.242 1.301 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.326 2.633-1.301 3.608-.975.975-2.242 1.24-3.608 1.301-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.326-3.608-1.301-.975-.975-1.24-2.242-1.301-3.608C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.062-1.366.326-2.633 1.301-3.608.975-.975 2.242-1.24 3.608-1.301 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.54.07-2.927.453-4.014 1.54C1.453 2.7 1.07 4.087 1 5.627c-.058 1.28-.072 1.688-.072 4.947s.014 3.667.072 4.947c.07 1.54.453 2.927 1.54 4.014 1.087 1.087 2.474 1.47 4.014 1.54 1.28.058 1.688.072 4.947.072s3.667-.014 4.947-.072c1.54-.07 2.927-.453 4.014-1.54 1.087-1.087 1.47-2.474 1.54-4.014.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.07-1.54-.453-2.927-1.54-4.014-1.087-1.087-2.474-1.47-4.014-1.54C15.667.014 15.259 0 12 0z"></path><path d="M12 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 11-2.88 0 1.44 1.44 0 012.88 0z"></path></svg>
+              </a>
+              <a href="https://wa.me/917006811036" class="hover:text-emerald-400 transition-colors" aria-label="WhatsApp chat">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"></path></svg>
+              </a>
+              <a href="tel:+917006811036" class="hover:text-teal-400 transition-colors" aria-label="Call us">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.23.37-.57.25-1.01-.36-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.75 0 .99-.65.99-1.19v-3.42c0-.54-.45-.99-.99-.99z"></path></svg>
+              </a>
+            </div>
+          </div>
+          
+          <!-- Quick Links -->
+          <div>
+            <h4 class="text-base sm:text-lg font-semibold mb-3">Quick Links</h4>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#home" class="text-gray-300 hover:text-white transition-colors">Home</a></li>
+              <li><a href="#about" class="text-gray-300 hover:text-white transition-colors">About Us</a></li>
+              <li><a href="#products" class="text-gray-300 hover:text-white transition-colors">Products</a></li>
+              <li><a href="#services" class="text-gray-300 hover:text-white transition-colors">Services</a></li>
+              <li><a href="#contact" class="text-gray-300 hover:text-white transition-colors">Contact</a></li>
+            </ul>
+          </div>
+          
+          <!-- Categories -->
+          <div>
+            <h4 class="text-base sm:text-lg font-semibold mb-3">Categories</h4>
+            <ul class="space-y-2 text-sm">
+              <li><span class="text-gray-300">Home Essentials</span></li>
+              <li><span class="text-gray-300">Gifts & Toys</span></li>
+              <li><span class="text-gray-300">Kitchen Items</span></li>
+              <li><span class="text-gray-300">Decor Items</span></li>
+            </ul>
+          </div>
+          
+          <!-- Contact Info -->
+          <div>
+            <h4 class="text-base sm:text-lg font-semibold mb-3">Contact Info</h4>
+            <div class="space-y-2 text-sm text-gray-300">
+              <p>📍 Near Masjid Road, Udhampur, J&K</p>
+              <p>📞 7006811036 / 7889684561</p>
+              <p>🕒 Mon-Sat: 9AM-8PM</p>
+              <p>🕒 Sunday: 10AM-6PM</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Bottom Footer -->
+        <div class="border-t border-gray-700 pt-4 text-center">
+          <p class="text-gray-300 text-xs sm:text-sm">
+            &copy; 2025 Feelings Store, Udhampur. All rights reserved. | Made with ❤️ for our customers
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/917006811036" class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">
+      <svg class="w-6 h-6 text-white mt-3 ml-3" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+      </svg>
+    </a>
+
+    <!-- Product Quick View Modal -->
+    <div class="modal" id="quick-view-modal">
+      <div class="modal-content">
+        <span class="modal-close" role="button" aria-label="Close modal">&times;</span>
+        <div id="modal-content-inner"></div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      // Slideshow Script
+      let slideIndex = 0;
+      const slides = document.querySelectorAll('.slide');
+      const dots = document.querySelectorAll('.dot');
+      const prev = document.querySelector('.prev');
+      const next = document.querySelector('.next');
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.classList.remove('active', 'inactive');
+          slide.classList.add(i === index ? 'active' : 'inactive');
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+      }
+
+      function nextSlide() {
+        slideIndex = (slideIndex + 1) % slides.length;
+        showSlide(slideIndex);
+      }
+
+      function prevSlide() {
+        slideIndex = (slideIndex - 1 + slides.length) % slides.length;
+        showSlide(slideIndex);
+      }
+
+      next.addEventListener('click', nextSlide);
+      prev.addEventListener('click', prevSlide);
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          slideIndex = i;
+          showSlide(slideIndex);
+        });
+      });
+
+      // Auto slide every 4 seconds
+      setInterval(nextSlide, 4000);
+
+      // Initial display
+      showSlide(slideIndex);
+
+      // Mobile Menu Script
+      const hamburger = document.querySelector('.hamburger');
+      const mobileMenu = document.querySelector('.mobile-menu');
+      const menuOverlay = document.querySelector('.menu-overlay');
+
+      function toggleMobileMenu() {
+        hamburger.classList.toggle('open');
+        mobileMenu.classList.toggle('open');
+        menuOverlay.classList.toggle('open');
+        
+        // Prevent body scroll when menu is open
+        if (mobileMenu.classList.contains('open')) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = '';
+        }
+      }
+
+      hamburger.addEventListener('click', toggleMobileMenu);
+      menuOverlay.addEventListener('click', toggleMobileMenu);
+
+      // Enhanced mobile menu link handling
+      mobileMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').substring(1);
+          const targetElement = document.getElementById(targetId);
+          
+          if (targetElement) {
+            const offsetTop = targetElement.offsetTop - 70;
+            window.scrollTo({
+              top: offsetTop,
+              behavior: 'smooth'
+            });
+            
+            // Close mobile menu after clicking
+            toggleMobileMenu();
+          }
+        });
+      });
+
+      // Smooth scrolling for desktop navigation links
+      document.querySelectorAll('.desktop-menu a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            const offsetTop = target.offsetTop - 70;
+            window.scrollTo({
+              top: offsetTop,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+
+      // Quick Order Form Handler
+      function handleQuickOrder(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const name = event.target.querySelector('input[type="text"]').value;
+        const phone = event.target.querySelector('input[type="tel"]').value;
+        const requirements = event.target.querySelector('textarea').value;
+        const address = event.target.querySelectorAll('textarea')[1].value;
+        
+        // Create WhatsApp message
+        const message = `Hi! I'm ${name}.\nPhone: ${phone}\n\nI'm looking for: ${requirements}\n\nDelivery Address: ${address}`;
+        const whatsappUrl = `https://wa.me/917006811036?text=${encodeURIComponent(message)}`;
+        
+        // Open WhatsApp
+        window.open(whatsappUrl, '_blank');
+        
+        // Reset form
+        event.target.reset();
+        
+        // Show success message
+        alert('Your order request has been sent via WhatsApp! We will contact you shortly.');
+      }
+
+      // Product Filter Script
+      const categoryFilters = document.querySelectorAll('.category-filter');
+      const productCards = document.querySelectorAll('.product-card');
+
+      categoryFilters.forEach(filter => {
+        filter.addEventListener('click', () => {
+          const category = filter.getAttribute('data-category');
+          
+          // Update active filter
+          categoryFilters.forEach(f => f.classList.remove('active', 'bg-teal-600', 'text-white'));
+          filter.classList.add('active', 'bg-teal-600', 'text-white');
+          
+          // Filter products
+          productCards.forEach(card => {
+            const cardCategory = card.getAttribute('data-category');
+            if (category === 'all' || cardCategory === category) {
+              card.style.display = 'block';
+              card.classList.add('animate-fade-in');
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      });
+
+      // Quick View Modal Script
+      const modal = document.getElementById('quick-view-modal');
+      const modalContent = document.getElementById('modal-content-inner');
+      const closeModal = document.querySelector('.modal-close');
+
+      const productDetails = {
+        'bedside-lamp': {
+          name: 'Bedside Lamp',
+          description: 'Warm LED, Modern Design, Adjustable Brightness',
+          price: '₹799',
+          discount: '₹999',
+          image: 'image1.jpg'
+        },
+        'teddy-bear': {
+          name: 'Plush Teddy Bear',
+          description: 'Soft & Cuddly, 50cm, Perfect for Gifting',
+          price: '₹499',
+          image: 'image2.jpg'
+        },
+        'non-stick-pan': {
+          name: 'Non-Stick Pan',
+          description: '28cm, Durable Coating, Dishwasher Safe',
+          price: '₹1,199',
+          discount: '₹1,499',
+          image:   'image3.jpg'
+        },
+        'wall-art': {
+          name: 'Wall Art Frame',
+          description: 'Abstract, 60x40cm, Premium Quality',
+          price: '₹999',
+          image: 'image44.jpg'
+        },
+        'smart-speaker': {
+          name: 'Smart Speaker',
+          description: 'Voice-Controlled, WiFi, Smart Home Compatible',
+          price: '₹2,499',
+          image: 'image55.jpg'
+        },
+        'board-game': {
+          name: 'Board Game Set',
+          description: 'Family Fun, Ages 8+, Multiple Games',
+          price: '₹699',
+          image: 'https://images.unsplash.com/photo-1576698371576-08e7e6b39691?auto=format&fit=crop&w=400&q=80'
+        },
+        'blender': {
+          name: 'Blender',
+          description: '500W, Multi-Speed, BPA-Free Jar',
+          price: '₹1,999',
+          image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80'
+        },
+        'ceramic-vase': {
+          name: 'Ceramic Vase',
+          description: 'Elegant, 30cm Height, Handcrafted',
+          price: '₹599',
+          image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80'
+        }
+      };
+
+      document.querySelectorAll('.quick-view').forEach(button => {
+        button.addEventListener('click', () => {
+          const productId = button.getAttribute('data-product');
+          const product = productDetails[productId];
+          
+          modalContent.innerHTML = `
+            <div class="flex flex-col sm:flex-row gap-4">
+              <img src="${product.image}" alt="${product.name}" class="w-full sm:w-1/2 h-48 sm:h-64 object-cover rounded-lg image-loading">
+              <div class="flex-1">
+                <h3 class="text-lg sm:text-xl font-bold mb-2">${product.name}</h3>
+                <p class="text-sm sm:text-base text-gray-600 mb-4">${product.description}</p>
+                <p class="text-base sm:text-lg font-bold text-teal-600 mb-4">${product.price} ${product.discount ? `<span class="line-through text-gray-400">${product.discount}</span>` : ''}</p>
+                <a href="https://wa.me/917006811036?text=${encodeURIComponent(`Hi! I'm interested in ${product.name}. Price: ${product.price}. Can you provide more details?`)}" class="inline-block bg-teal-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-teal-700 transition-colors">
+                  Order Now
+                </a>
+              </div>
+            </div>
+          `;
+          
+          modal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      closeModal.addEventListener('click', () => {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Animation on scroll
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-fade-in');
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('section').forEach(section => {
+        observer.observe(section);
+      });
+
+      // Image loading animation
+      document.querySelectorAll('img').forEach(img => {
+        img.addEventListener('load', function() {
+          this.classList.remove('image-loading');
+          this.style.opacity = '1';
+        });
+      });
+
+      // Add click analytics
+      function trackClick(element, action) {
+        console.log(`Clicked: ${element} - Action: ${action}`);
+      }
+
+      document.querySelectorAll('a[href^="tel:"], a[href^="https://wa.me/"]').forEach(link => {
+        link.addEventListener('click', () => {
+          trackClick(link.textContent, link.href.includes('tel:') ? 'phone_call' : 'whatsapp');
+        });
+      });
+    </script>
+  </body>
+</html>
